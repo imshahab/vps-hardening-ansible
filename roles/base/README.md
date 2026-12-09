@@ -1,38 +1,48 @@
-Role Name
-=========
+# base
 
-A brief description of the role goes here.
+Prepares an Ubuntu VPS for hardening by refreshing the APT package cache,
+optionally applying a safe system upgrade, and enabling unattended security
+updates.
 
-Requirements
-------------
+## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ubuntu
+- `root` or Ansible `become` access
+- Python 3 and APT
 
-Role Variables
---------------
+The role uses only modules included with Ansible Core.
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+## Role Variables
 
-Dependencies
-------------
+This role reads the following host or group variable:
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+| Variable | Default | Description |
+|---|---|---|
+| `run_system_upgrade` | required from inventory | Set to `true` to run a safe APT upgrade, or `false` to skip it. |
 
-Example Playbook
-----------------
+Example inventory value:
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```yaml
+run_system_upgrade: true
+```
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+## What This Role Does
 
-License
--------
+- Updates the APT package cache.
+- Runs `apt upgrade` in safe mode, removes unused packages, and cleans the APT
+  cache when `run_system_upgrade` is enabled.
+- Installs `unattended-upgrades` and `apt-listchanges`.
+- Copies `20auto-upgrades` to `/etc/apt/apt.conf.d/20auto-upgrades`.
 
-BSD
+## Example Playbook
 
-Author Information
-------------------
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: base
+```
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## Dependencies
+
+None.

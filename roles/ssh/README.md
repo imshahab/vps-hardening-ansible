@@ -1,38 +1,54 @@
-Role Name
-=========
+# ssh
 
-A brief description of the role goes here.
+Applies a minimal hardened OpenSSH server configuration and restarts or reloads
+SSH after validated configuration changes.
 
-Requirements
-------------
+## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ubuntu OpenSSH server
+- `root` or Ansible `become` access
+- The SSH public key must already be authorized for the target account
+- The configured SSH port must be reachable before this role is applied
 
-Role Variables
---------------
+The role validates the resulting configuration with `sshd -t` before installing
+it.
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+## Role Variables
 
-Dependencies
-------------
+| Variable | Required | Description |
+|---|---|---|
+| `ssh_port` | yes | Port on which the SSH daemon listens. |
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+Example inventory value:
 
-Example Playbook
-----------------
+```yaml
+ssh_port: 2222
+```
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+## What This Role Does
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+- Creates `/run/sshd` with `0755` permissions.
+- Writes `/etc/ssh/sshd_config.d/01-hardening.conf` with:
+  - The configured `Port`
+  - `PermitRootLogin no`
+  - `PasswordAuthentication no`
+  - `KbdInteractiveAuthentication no`
+  - `PubkeyAuthentication yes`
+- Restarts `ssh.socket` on Ubuntu 22.10 and later, and restarts the `ssh`
+  service.
 
-License
--------
+> **Warning:** Confirm that key-based access works on `ssh_port` before closing
+> the existing SSH session. The role disables password and root login.
 
-BSD
+## Example Playbook
 
-Author Information
-------------------
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: ssh
+```
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## Dependencies
+
+None.

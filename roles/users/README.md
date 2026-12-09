@@ -1,38 +1,60 @@
-Role Name
-=========
+# users
 
-A brief description of the role goes here.
+Creates a password-capable sudo administrator account and installs an SSH public
+key for that account.
 
-Requirements
-------------
+## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ubuntu or another Linux distribution with the `sudo` group
+- `root` or Ansible `become` access
+- An SSH public key on the Ansible control machine
+- The `ansible.posix` collection
 
-Role Variables
---------------
+Install required collections from the repository root:
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+```sh
+ansible-galaxy collection install -r requirements.yaml
+```
 
-Dependencies
-------------
+## Role Variables
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+| Variable | Required | Description |
+|---|---|---|
+| `admin_user` | yes | Name of the sudo administrator account. |
+| `admin_user_password_hash` | yes | Password hash for the account, typically stored in Ansible Vault. |
+| `admin_ssh_public_key_path` | yes | Path on the control machine to the public key file. |
 
-Example Playbook
-----------------
+Example inventory values:
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```yaml
+admin_user: admin
+admin_ssh_public_key_path: ~/.ssh/id_ed25519.pub
+```
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+Keep `admin_user_password_hash` in an encrypted vault variable, for example:
 
-License
--------
+```sh
+ansible-vault edit inventory/group_vars/all/vault.yaml
+```
 
-BSD
+Use a valid shadow password hash rather than a plaintext password. The public
+key lookup expands paths relative to the control machine.
 
-Author Information
-------------------
+## What This Role Does
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+- Creates or updates `admin_user` with `/bin/bash` and membership in `sudo`.
+- Sets the account password from `admin_user_password_hash`.
+- Adds the configured public key to the account's `authorized_keys`.
+
+## Example Playbook
+
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: users
+```
+
+## Dependencies
+
+None.

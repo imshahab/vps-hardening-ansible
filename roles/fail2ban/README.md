@@ -1,38 +1,52 @@
-Role Name
-=========
+# fail2ban
 
-A brief description of the role goes here.
+Installs and configures Fail2ban to protect the SSH service using the systemd
+backend.
 
-Requirements
-------------
+## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ubuntu or another distribution using APT and systemd
+- `root` or Ansible `become` access
+- An OpenSSH service
 
-Role Variables
---------------
+## Role Variables
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+| Variable | Required | Description |
+|---|---|---|
+| `ssh_port` | yes | SSH port monitored by the `[sshd]` jail. |
 
-Dependencies
-------------
+Example inventory value:
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+```yaml
+ssh_port: 2222
+```
 
-Example Playbook
-----------------
+The generated `/etc/fail2ban/jail.local` uses these fixed jail values:
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+| Setting | Value |
+|---|---|
+| `enabled` | `true` |
+| `backend` | `systemd` |
+| `maxretry` | `5` |
+| `bantime` | `1h` |
+| `findtime` | `10m` |
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+## What This Role Does
 
-License
--------
+- Installs Fail2ban.
+- Writes `/etc/fail2ban/jail.local`.
+- Restarts Fail2ban when configuration changes.
+- Enables and starts the Fail2ban systemd service.
 
-BSD
+## Example Playbook
 
-Author Information
-------------------
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: fail2ban
+```
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## Dependencies
+
+None.

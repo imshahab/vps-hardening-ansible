@@ -1,38 +1,60 @@
-Role Name
-=========
+# firewall
 
-A brief description of the role goes here.
+Installs UFW, allows SSH and explicitly configured TCP ports, applies default
+network policies, and enables the firewall.
 
-Requirements
-------------
+## Requirements
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ubuntu or another distribution that supports UFW
+- `root` or Ansible `become` access
+- The `community.general` collection
 
-Role Variables
---------------
+Install required collections from the repository root:
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+```sh
+ansible-galaxy collection install -r requirements.yaml
+```
 
-Dependencies
-------------
+## Role Variables
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+| Variable | Required | Description |
+|---|---|---|
+| `ssh_port` | yes | TCP port opened for SSH. |
+| `ufw_extra_ports` | yes | Host-specific TCP ports to allow. |
 
-Example Playbook
-----------------
+Example inventory values:
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```yaml
+ssh_port: 2222
+ufw_extra_ports:
+  - 80
+  - 443
+```
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+## What This Role Does
 
-License
--------
+- Installs UFW.
+- Allows inbound TCP connections on `ssh_port`.
+- Allows each TCP port in `ufw_extra_ports`.
+- Sets the default incoming policy to deny.
+- Sets the default outgoing policy to allow.
+- Enables UFW.
 
-BSD
+Because the incoming policy is deny, only SSH and ports listed in
+`ufw_extra_ports` are allowed by this role.
 
-Author Information
-------------------
+> **Warning:** Ensure `ssh_port` and any required provider-firewall rule are
+> reachable before enabling UFW.
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## Example Playbook
+
+```yaml
+- hosts: all
+  become: true
+  roles:
+    - role: firewall
+```
+
+## Dependencies
+
+None.
