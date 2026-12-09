@@ -1,3 +1,29 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for base
+- name: Update apt package cache
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Perform safe system upgrade
+  ansible.builtin.apt:
+    upgrade: safe
+    autoremove: yes
+    autoclean: yes
+  when: run_system_upgrade | bool
+
+- name: Install unattended security updates
+  ansible.builtin.apt:
+    name: 
+      - unattended-upgrades
+      - apt-listchanges
+    state: present
+
+- name: Enable automatic security updates
+  ansible.builtin.copy:
+    src: 20auto-upgrades
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
