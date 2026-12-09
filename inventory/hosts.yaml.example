@@ -1,0 +1,7 @@
+---
+all:
+  hosts:
+    my_vps:                       # Any label you choose
+      ansible_host: your-ip-or-domain
+      ansible_user: root           # An account you can currently SSH into
+      ansible_port: 22             # The port SSH currently listens on
