@@ -11,6 +11,8 @@
     upgrade: safe
     autoremove: yes
     autoclean: yes
+  async: 1200
+  poll: 15
   when: run_system_upgrade | bool
 
 - name: Install unattended security updates
