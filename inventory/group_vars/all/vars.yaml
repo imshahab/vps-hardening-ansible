@@ -1,6 +1,6 @@
 ---
 admin_user: myuser
-admin_ssh_public_key_path: ~/.ssh/id_ed.pub
+admin_ssh_public_key_path: ~/.ssh/id_ed25519.pub
 ssh_port: 2222
 ufw_extra_ports: []
 run_system_upgrade: true
