@@ -1,3 +1,14 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # handlers file for ssh
+- name: Reload systemd and restart ssh socket
+  ansible.builtin.systemd_service:
+    name: ssh.socket
+    state: restarted
+    daemon_reload: true
+  when: ansible_distribution_version is version('22.10', '>=') and ansible_distribution == "Ubuntu"
+
+- name: Restart ssh service
+  ansible.builtin.systemd_service:
+    name: ssh
+    state: restarted
