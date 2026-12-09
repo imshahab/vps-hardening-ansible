@@ -1,0 +1,20 @@
+# Ansible vault password files (never commit these)
+.vault_pass
+.vault_pass.txt
+*vault_pass*
+
+# Ansible temporary/retry files
+*.retry
+
+# Private SSH keys (in case you ever drop one in the repo)
+*.pem
+*.key
+id_ed25519
+id_rsa
+
+# Editor / OS junk
+.DS_Store
+*.swp
+
+# My inventory
+inventory/hosts.yaml
