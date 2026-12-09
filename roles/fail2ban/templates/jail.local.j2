@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+
+[sshd]
+enabled = true
+port = {{ ssh_port }}
+backend = systemd
+maxretry = 5
+bantime = 1h
+findtime = 10m
