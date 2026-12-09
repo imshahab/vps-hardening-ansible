@@ -1,0 +1,20 @@
+---
+- name: Harden VPS
+  hosts: all
+  become: true
+
+  roles:
+    - role: users
+      tags: [users]
+
+    - role: ssh
+      tags: [ssh]
+
+    - role: firewall
+      tags: [firewall]
+
+    - role: base
+      tags: [base] 
+
+    - role: fail2ban
+      tags: [fail2ban]

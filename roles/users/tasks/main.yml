@@ -1,3 +1,17 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for users
+- name: Create non-root admin user with sudo privileges
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    password: "{{ admin_user_password_hash }}"
+    state: present
+
+- name: Deploy SSH public key for admin user
+  ansible.posix.authorized_key:
+    user: "{{ admin_user }}"
+    state: present
+    key: "{{ lookup('file', admin_ssh_public_key_path) }}"
