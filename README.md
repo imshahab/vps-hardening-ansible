@@ -1,5 +1,3 @@
-# VPS Hardening
-
 An Ansible playbook for hardening a freshly provisioned Ubuntu VPS, created as part of my DevOps learning journey. It updates the package cache and optionally upgrades the system, enables unattended security updates, creates a sudo admin user, installs and configures Fail2ban, configures SSH, and enables UFW. These are the steps I used to perform manually as the first thing I did on every server I provisioned.
 
 ## Requirements
