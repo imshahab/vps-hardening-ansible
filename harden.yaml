@@ -4,17 +4,17 @@
   become: true
 
   roles:
+    - role: base
+      tags: [base] 
+
     - role: users
       tags: [users]
+
+    - role: fail2ban
+      tags: [fail2ban]
 
     - role: ssh
       tags: [ssh]
 
     - role: firewall
       tags: [firewall]
-
-    - role: base
-      tags: [base] 
-
-    - role: fail2ban
-      tags: [fail2ban]
